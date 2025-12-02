@@ -45,10 +45,21 @@ pip install --upgrade accelerate transformers diffusers huggingface_hub
 echo Installing Modal...
 pip install modal
 
-REM 4. Final Check
 echo.
 echo ======================================================================
 echo Setup Complete!
-echo To start the GUI, run: python gradio_app.py
 echo ======================================================================
-pause
+echo.
+
+set /p start_gui="Do you want to start the GUI now? (Y/N) [Y]: "
+if /i "%start_gui%" neq "n" (
+    echo Starting Gradio UI...
+    python gradio_app.py
+) else (
+    echo.
+    echo To start the GUI later, run:
+    echo venv\Scripts\activate
+    echo python gradio_app.py
+    pause
+)
+

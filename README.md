@@ -6,6 +6,14 @@ It includes a custom Gradio frontend, automated setup scripts, and configuration
 
 ## Features
 
+# AI Toolkit for Z-Image on Modal
+
+This repository is a modified version of [ostris/ai-toolkit](https://github.com/ostris/ai-toolkit), optimized specifically for training **Z-Image** models on **Modal**.
+
+It includes a custom Gradio frontend, automated setup scripts, and configurations tailored for Z-Image training.
+
+## Features
+
 - **Z-Image Support**: Pre-configured for Z-Image training with necessary dependencies and adapter settings.
 - **Modal Integration**: Seamlessly runs training jobs on Modal's GPU infrastructure.
 - **Gradio GUI**: A user-friendly web interface to configure parameters, manage tokens, and launch training.
@@ -14,38 +22,59 @@ It includes a custom Gradio frontend, automated setup scripts, and configuration
 
 ## Quick Start
 
-### 1. Setup
+### Option A: One-Click Setup (Recommended for Windows)
 
-**Step 1: Clone the repository**
+**1. Clone the repository**
 ```bash
 git clone https://github.com/miludeerforest/ai-toolkit.git
 cd ai-toolkit
 git submodule update --init --recursive
 ```
 
-**Step 2: Run the Setup Script**
-Double-click `setup.bat` or run:
+**2. Run the Setup Script**
+Double-click `setup.bat` or run it in the terminal:
 ```cmd
 setup.bat
 ```
+*The script will set up the environment and ask if you want to launch the GUI immediately.*
 
-### 2. Configure and Train (GUI)
+### Option B: Manual Setup
 
-Launch the configuration tool:
+If you are on Linux/Mac or prefer manual control:
+
+**1. Clone and Install**
+```bash
+git clone https://github.com/miludeerforest/ai-toolkit.git
+cd ai-toolkit
+git submodule update --init --recursive
+
+# Create and activate virtual environment
+python -m venv venv
+# Windows:
+.\venv\Scripts\activate
+# Linux/Mac:
+# source venv/bin/activate
+
+# Install dependencies
+pip install torch
+pip install -r requirements.txt
+pip install modal
+```
+
+**2. Launch GUI**
 ```bash
 python gradio_app.py
 ```
 
+### 3. Configure and Train
 **In the GUI:**
 1.  **Configure**: Set project name, trigger word, steps, etc.
 2.  **Dataset**: Enter your dataset folder name (must be inside `ai-toolkit`).
 3.  **Tokens**: Enter Hugging Face Token and paste your `modal token set ...` command.
 4.  **Train**: Click "Start Training on Modal".
 
-### 3. Manual Training (CLI)
-
+### 4. CLI Training (Optional)
 If you prefer the command line:
-
 ```bash
 # Authentication
 huggingface-cli login
