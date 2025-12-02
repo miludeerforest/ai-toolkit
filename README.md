@@ -1,72 +1,17 @@
-- **Privacy Focused**: Smart handling of tokens and private configurations.
-
-## Quick Start
-
-### Option A: One-Click Setup (Recommended for Windows)
-
-**1. Clone the repository**
-```bash
-git clone https://github.com/miludeerforest/ai-toolkit.git
-cd ai-toolkit
-git submodule update --init --recursive
-```
-
-**2. Run the Setup Script**
-Double-click `setup.bat` or run it in the terminal:
-```cmd
-setup.bat
-```
-*The script will set up the environment and ask if you want to launch the GUI immediately.*
-
-### Option B: Manual Setup
-
-If you are on Linux/Mac or prefer manual control:
-
-**1. Clone and Install**
-```bash
-git clone https://github.com/miludeerforest/ai-toolkit.git
-cd ai-toolkit
-git submodule update --init --recursive
-
-# Create and activate virtual environment
-python -m venv venv
-# Windows:
-.\venv\Scripts\activate
-# Linux/Mac:
-# source venv/bin/activate
-
-# Install dependencies
-pip install torch
-pip install -r requirements.txt
-pip install modal
-```
-
-**2. Launch GUI**
-```bash
-python gradio_app.py
-```
-
-### 3. Configure and Train
-**In the GUI:**
-1.  **Configure**: Set project name, trigger word, steps, etc.
-2.  **Dataset**: Enter your dataset folder name (must be inside `ai-toolkit`).
-3.  **Tokens**: Enter Hugging Face Token and paste your `modal token set ...` command.
-4.  **Train**: Click "Start Training on Modal".
-
-### 4. CLI Training (Optional)
-If you prefer the command line:
-```bash
-# Authentication
-huggingface-cli login
-modal token set --token-id <id> --token-secret <secret>
-
-# Run Training
-## AI Toolkit for Z-Image on Modal
+# AI Toolkit for Z-Image on Modal
 
 [中文文档](README_zh.md)
 
 This repository is a modified version of [ostris/ai-toolkit](https://github.com/ostris/ai-toolkit), optimized specifically for training **Z-Image** models on **Modal**.
 
+It includes a custom Gradio frontend, automated setup scripts, and configurations tailored for Z-Image training.
+
+## Features
+
+- **Z-Image Support**: Pre-configured for Z-Image training with necessary dependencies and adapter settings.
+- **Modal Integration**: Seamlessly runs training jobs on Modal's GPU infrastructure.
+- **Gradio GUI**: A user-friendly web interface to configure parameters, manage tokens, and launch training.
+- **Automated Setup**: One-click `setup.bat` for Windows environment configuration.
 - **Privacy Focused**: Smart handling of tokens and private configurations.
 
 ## Quick Start
