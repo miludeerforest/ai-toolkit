@@ -322,52 +322,72 @@ I maintain an official Runpod Pod template here which can be accessed [here](htt
 
 I have also created a short video showing how to get started using AI Toolkit with Runpod [here](https://youtu.be/HBNeS-F6Zz8).
 
-## Training in Modal
+## Training in Modal (New Workflow)
+
+We have simplified the process for training on Modal. You can now use a GUI to configure and launch your training.
 
 ### 1. Setup
-#### ai-toolkit:
-```
+
+First, clone the repository and prepare the environment.
+
+**Step 1: Clone the repository**
+Open your terminal (PowerShell or CMD) and run:
+```bash
 git clone https://github.com/ostris/ai-toolkit.git
 cd ai-toolkit
 git submodule update --init --recursive
-python -m venv venv
-source venv/bin/activate
-pip install torch
-pip install -r requirements.txt
-pip install --upgrade accelerate transformers diffusers huggingface_hub #Optional, run it if you run into issues
 ```
-#### Modal:
-- Run `pip install modal` to install the modal Python package.
-- Run `modal setup` to authenticate (if this doesn’t work, try `python -m modal setup`).
 
-#### Hugging Face:
-- Get a READ token from [here](https://huggingface.co/settings/tokens) and request access to Flux.1-dev model from [here](https://huggingface.co/black-forest-labs/FLUX.1-dev).
-- Run `huggingface-cli login` and paste your token.
+**Step 2: Run the Setup Script**
+We have provided a `setup.bat` script that will automatically create a virtual environment, install all dependencies (including `torch`, `modal`, etc.), and configure your system.
 
-### 2. Upload your dataset
-- Drag and drop your dataset folder containing the .jpg, .jpeg, or .png images and .txt files in `ai-toolkit`.
+Simply double-click `setup.bat` or run it from the terminal:
+```cmd
+setup.bat
+```
 
-### 3. Configs
-- Copy an example config file located at ```config/examples/modal``` to the `config` folder and rename it to ```whatever_you_want.yml```.
-- Edit the config following the comments in the file, **<ins>be careful and follow the example `/root/ai-toolkit` paths</ins>**.
+### 2. Configure and Train (GUI Method)
 
-### 4. Edit run_modal.py
-- Set your entire local `ai-toolkit` path at `code_mount = modal.Mount.from_local_dir` like:
-  
-   ```
-   code_mount = modal.Mount.from_local_dir("/Users/username/ai-toolkit", remote_path="/root/ai-toolkit")
-   ```
-- Choose a `GPU` and `Timeout` in `@app.function` _(default is A100 40GB and 2 hour timeout)_.
+Once the setup is complete, you can launch the Gradio-based configuration tool.
 
-### 5. Training
-- Run the config file in your terminal: `modal run run_modal.py --config-file-list-str=/root/ai-toolkit/config/whatever_you_want.yml`.
-- You can monitor your training in your local terminal, or on [modal.com](https://modal.com/).
-- Models, samples and optimizer will be stored in `Storage > flux-lora-models`.
+**Run the GUI:**
+```bash
+python gradio_app.py
+```
+*Note: Make sure you are in the `ai-toolkit` directory and your virtual environment is activated (the setup script does this, but if you opened a new terminal, run `venv\Scripts\activate`).*
 
-### 6. Saving the model
-- Check contents of the volume by running `modal volume ls flux-lora-models`. 
-- Download the content by running `modal volume get flux-lora-models your-model-name`.
-- Example: `modal volume get flux-lora-models my_first_flux_lora_v1`.
+**In the GUI, you can:**
+1.  **Configure Training Parameters**: Set your project name, trigger word, steps, learning rate, etc.
+2.  **Manage Dataset**: Enter the folder name of your dataset (must be inside `ai-toolkit` folder). The tool handles path formatting for Modal.
+3.  **Set API Tokens**: 
+    - Enter your Hugging Face Token.
+    - Paste your **full** `modal token set ...` command.
+    - The tool will automatically authenticate you with both services and save the tokens to a `.env` file.
+4.  **Start Training**: Click the "Start Training on Modal" button to launch the job.
+
+### 3. Manual Training (CLI Method)
+
+If you prefer the command line or need to debug, you can still run things manually.
+
+**1. Authentication**
+```bash
+huggingface-cli login
+modal token set --token-id <your-id> --token-secret <your-secret>
+```
+
+**2. Configuration**
+Edit the YAML files in `config/examples/modal/`.
+
+**3. Run Training**
+```bash
+modal run run_modal.py --config-file-list-str=/root/ai-toolkit/config/examples/modal/your_config.yaml
+```
+
+**4. Download Model**
+```bash
+modal volume ls zimage-lora-models
+modal volume get zimage-lora-models your-model-name/your-model.safetensors
+```
 
 ### Screenshot from Modal
 

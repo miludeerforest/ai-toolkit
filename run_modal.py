@@ -22,32 +22,41 @@ sys.path.insert(0, "/root/ai-toolkit")
 os.environ['DISABLE_TELEMETRY'] = 'YES'
 
 # define the volume for storing model outputs, using "creating volumes lazily": https://modal.com/docs/guide/volumes
-# you will find your model, samples and optimizer stored in: https://modal.com/storage/your-username/main/flux-lora-models
-model_volume = modal.Volume.from_name("flux-lora-models", create_if_missing=True)
+# you will find your model, samples and optimizer stored in: https://modal.com/storage/your-username/main/zimage-lora-models
+model_volume = modal.Volume.from_name("zimage-lora-models", create_if_missing=True)
+base_model_volume = modal.Volume.from_name("zimage-base-model", create_if_missing=True)
 
 # modal_output, due to "cannot mount volume on non-empty path" requirement
 MOUNT_DIR = "/root/ai-toolkit/modal_output"  # modal_output, due to "cannot mount volume on non-empty path" requirement
+BASE_MODEL_DIR = "/root/ai-toolkit/zimage-base-model"
 
 # define modal app
 image = (
     modal.Image.debian_slim(python_version="3.11")
     # install required system and pip packages, more about this modal approach: https://modal.com/docs/examples/dreambooth_app
-    .apt_install("libgl1", "libglib2.0-0")
+    .apt_install("libgl1", "libglib2.0-0", "git", "pkg-config", "libopenblas-dev", "liblapack-dev", "gfortran")
     .pip_install(
         "python-dotenv",
-        "torch", 
-        "diffusers[torch]", 
-        "transformers", 
-        "ftfy", 
-        "torchvision", 
-        "oyaml", 
-        "opencv-python", 
-        "albumentations",
+        "torchao==0.10.0",
+        "git+https://github.com/jaretburkett/easy_dwpose.git",
+        "gradio",
+        "python-slugify",
+        "setuptools==69.5.1",
+        "torch==2.5.1",
+        "torchvision==0.20.1",
+        "torchaudio==2.5.1",
+        "diffusers[torch] @ git+https://github.com/huggingface/diffusers@6bf668c4d217ebc96065e673d8a257fd79950d34",
+        "transformers==4.57.3",
+        "opencv-python==4.10.0.84",
+        "opencv-python-headless==4.10.0.84",
+        "PyWavelets==1.6.0",
+        "scipy==1.12.0",
+        "numpy==1.26.4",
+        "albumentations==1.4.15",
+        "albucore==0.0.16",
         "safetensors",
-        "lycoris-lora==1.8.3",
-        "flatten_json",
-        "pyyaml",
-        "tensorboard", 
+        "pytorch-wavelets==1.3.0",
+        "matplotlib==3.10.1",
         "kornia", 
         "invisible-watermark", 
         "einops", 
@@ -59,24 +68,28 @@ image = (
         "open_clip_torch",
         "timm",
         "prodigyopt",
-        "controlnet_aux==0.0.7",
+        "controlnet_aux==0.0.10",
         "bitsandbytes",
         "hf_transfer",
         "lpips", 
         "pytorch_fid", 
-        "optimum-quanto", 
+        "optimum-quanto==0.2.4", 
         "sentencepiece", 
         "huggingface_hub", 
-        "peft"
+        "peft",
+        "oyaml",
+        "flatten_json",
+        "pyyaml",
+        "lycoris-lora==1.8.3",
+        "tensorboard==2.18.0"
     )
+    # mount for the entire ai-toolkit directory
+    # example: "/Users/username/ai-toolkit" is the local directory, "/root/ai-toolkit" is the remote directory
+    .add_local_dir(os.getcwd(), remote_path="/root/ai-toolkit")
 )
 
-# mount for the entire ai-toolkit directory
-# example: "/Users/username/ai-toolkit" is the local directory, "/root/ai-toolkit" is the remote directory
-code_mount = modal.Mount.from_local_dir("/Users/username/ai-toolkit", remote_path="/root/ai-toolkit")
-
 # create the Modal app with the necessary mounts and volumes
-app = modal.App(name="flux-lora-training", image=image, mounts=[code_mount], volumes={MOUNT_DIR: model_volume})
+app = modal.App(name="ai-toolkit-training", image=image)
 
 # Check if we have DEBUG_TOOLKIT in env
 if os.environ.get("DEBUG_TOOLKIT", "0") == "1":
@@ -106,7 +119,8 @@ def print_end_message(jobs_completed, jobs_failed):
     # more about modal GPU's: https://modal.com/docs/guide/gpu
     gpu="A100", # gpu="H100"
     # more about modal timeouts: https://modal.com/docs/guide/timeouts
-    timeout=7200  # 2 hours, increase or decrease if needed
+    timeout=7200,  # 2 hours, increase or decrease if needed
+    volumes={MOUNT_DIR: model_volume, BASE_MODEL_DIR: base_model_volume}
 )
 def main(config_file_list_str: str, recover: bool = False, name: str = None):
     # convert the config file list from a string to a list

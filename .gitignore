@@ -182,3 +182,7 @@ cython_debug/
 aitk_db.db
 /notes.md
 /data
+
+# Private Configs
+config/examples/modal/train_zimage.yaml
+config/examples/modal/train_zimage_40gb.yaml
